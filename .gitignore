@@ -1,0 +1,21 @@
+# Large ML model files
+*.pt
+*.pth
+*.safetensors
+
+# Training checkpoints and outputs
+**/checkpoint-*/
+**/results/
+
+# Secrets
+.env
+.env.*
+
+# Python temporary files
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
