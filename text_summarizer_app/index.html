@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Summarizer</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f5f3ff;
+            padding: 25px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(80, 60, 140, 0.08);
+        }
+
+        h1 {
+            font-size: 30px;
+            color: #29243d;
+            margin-bottom: 8px;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        h3 {
+            color: #7865c5;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        p {
+            color: #777387;
+            font-size: 14px;
+            text-align: center;
+            margin: 16px 0 25px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 190px;
+            resize: vertical;
+            padding: 16px;
+            border: 1px solid #e4e0f0;
+            border-radius: 10px;
+            outline: none;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #393448;
+            background: #fcfbff;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+
+        textarea::placeholder {
+            color: #aaa5b8;
+        }
+
+        textarea:focus {
+            border-color: #8b78d6;
+            box-shadow: 0 0 0 3px rgba(139, 120, 214, 0.12);
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            margin-top: 18px;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #7865c5;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        button:hover {
+            background: #6652b3;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .summary-output {
+            margin-top: 28px;
+            padding: 22px;
+            background: #f8f6ff;
+            border: 1px solid #ece8fa;
+            border-radius: 10px;
+            min-height: 100px;
+        }
+
+        .summary-output h3 {
+            text-align: left;
+            font-size: 17px;
+            font-weight: 600;
+            color: #51418e;
+            margin-bottom: 12px;
+        }
+
+        .summary-output p {
+            text-align: left;
+            line-height: 1.7;
+            color: #555166;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            textarea {
+                min-height: 160px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Text Summarizer</h1>
+        <h3>Using Hugging Face Transformer</h3>
+
+        <p>Write or paste your content below for quick summarization.</p>
+
+        <form action="" id="summarization-form">
+            <textarea
+                name=""
+                id="dialogue-input"
+                placeholder="Enter your content here..."
+            ></textarea>
+
+            <button type="submit">Summarize</button>
+        </form>
+
+        <div class="summary-output">
+            <h3 id="summary-heading">Content Summary</h3>
+            <p id="summary-text"></p>
+        </div>
+    </div>
+    <script>
+         document.getElementById("summarization-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+        
+            const dialogueInput = document.getElementById("dialogue-input");
+            const summaryText = document.getElementById("summary-text");
+            const submitButton = e.target.querySelector("button");
+        
+            const dialogue = dialogueInput.value.trim();
+            if (!dialogue) return;
+        
+            summaryText.innerText = "Processing...";
+            submitButton.disabled = true;
+        
+            try {
+                const response = await fetch("/summarize/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ dialogue }),
+                });
+        
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+        
+                const data = await response.json();
+                summaryText.innerText = data.summary || "No summary returned.";
+            } catch (err) {
+                
+                summaryText.innerText = `Error: ${err.message}`;
+            } finally {
+                
+                submitButton.disabled = false;
+            }
+        });
+
+        </script>
+</body>
+</html>
